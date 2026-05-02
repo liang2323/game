@@ -1,0 +1,65 @@
+/* 全局基础样式 */
+:root {
+  --bg-dark: #1a1a1a;
+  --bg-panel: #2d2d2d;
+  --border: #444;
+  --text-main: #e5e5e5;
+  --text-dim: #888;
+  --accent-gold: #d97706;
+  --accent-red: #ef4444;
+  --accent-green: #22c55e;
+  --accent-cyan: #06b6d4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Serif SC', 'SimSun', serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #222; }
+::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+
+/* 通用按钮 */
+.btn {
+  background: #404040; border: 1px solid #555; color: #e5e5e5;
+  padding: 12px 8px; border-radius: 6px; cursor: pointer;
+  transition: all 0.15s; font-family: inherit; width: 100%;
+}
+.btn:hover { background: #525252; border-color: var(--accent-gold); }
+.btn:active { transform: scale(0.97); }
+.btn-green { background: #064e3b; border-color: #065f46; color: #a7f3d0; }
+.btn-amber { background: #78350f; border-color: #92400e; color: #fde68a; }
+
+/* 弹窗遮罩 */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: flex; justify-content: center; align-items: center; z-index: 100;
+}
+.modal-box {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 10px; width: 90%; max-width: 600px; max-height: 80vh;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-header {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title { color: var(--accent-gold); font-size: 1.2rem; font-weight: bold; }
+.close-btn { background: none; border: none; color: #888; font-size: 1.5rem; cursor: pointer; }
+.close-btn:hover { color: #fff; }
+.modal-body { padding: 16px; overflow-y: auto; }
+
+.card { background: #1a1a1a; padding: 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; }
+.card h4 { color: var(--accent-gold); margin-bottom: 8px; font-size: 1rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
+.badge { display: inline-block; background: #404040; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; margin: 2px; border: 1px solid #555; }
+.text-red { color: var(--accent-red); } .text-green { color: var(--accent-green); }
+.text-cyan { color: var(--accent-cyan); } .text-gold { color: #facc15; }
+.text-amber { color: var(--accent-gold); }
