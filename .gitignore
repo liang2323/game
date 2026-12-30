@@ -1,0 +1,23 @@
+# Godot 4
+.godot/
+.import/
+export_credentials.cfg
+*.tmp
+*.log
+*.blend[0-9]
+*.blend[0-9][0-9]
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
+/存档/
+/测试/
+/开发交接/
+/制作与测试/导出模板/
+/WIn版本/*
+!/WIn版本/引擎许可.txt
+!/WIn版本/素材与特效许可.txt
+
+Blender-Sources.zip

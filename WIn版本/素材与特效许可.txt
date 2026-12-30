@@ -1,0 +1,56 @@
+江湖几度秋 · 制作说明
+古琴曲《渡口听琴》及胜负短乐由 Sound 为本作生成并剪辑。人战及兽战入场为本地音效库 04_01、17_09、18_03、06_02、09_06、14_02 的剪辑与混音，原清单标注 CC0。雷声来自 loganzsound，碎石来自 Sheyvan，其余为 Soundza 合集。山林、虎狼和金墨龙形为本作生成的画面。劫路刀客使用本作人物预渲染。
+武学、动物与碎石拟音取自素材库实录和音效包。新版虎狼扑咬和拍击采用 Sound 原创拟音与本地武侠音效的衣料及拍击声混音，源素材编号 06_01、06_02、06_03、06_04、06_08、02_01、02_04、02_08，本机清单标注 CC0。战斗群像、步法和收招分帧原画、对话表情为本作生成的原画。以下按原有素材记录列出相关来源。
+以下网页标注 CC0。音源取自站点 MP3 试听文件，部分仅保留前段节选。
+Filmscore · 动物保护区狮吼 https://freesound.org/people/Filmscore/sounds/869002/
+Bidone · 狮吼 https://freesound.org/people/Bidone/sounds/69572/
+dwareing · 林边风声 https://freesound.org/people/dwareing/sounds/185198/
+SamsterBirdies · 阵风 https://freesound.org/people/SamsterBirdies/sounds/565140/
+衣料取自本地 Kenney RPG Audio 的 cloth1、cloth2、cloth3，挥动使用 Micro Pack Organic Wooshes 的 Gentle Swish 和 Swish 3。
+https://cc0-sounds.exi.software/collection/kenney_rpgaudio/
+https://cc0-sounds.exi.software/collection/micro%20pack%20-%20organic%20wooshes/
+https://freesound.org/people/Tim_Verberne/sounds/576104/
+https://freesound.org/people/Tim_Verberne/sounds/576107/
+https://freesound.org/people/Sheyvan/sounds/569735/
+https://freesound.org/people/dslrguide/sounds/321478/
+https://freesound.org/people/Fenodyrie/sounds/565914/
+拳击沙袋  aidansamuel  https://freesound.org/people/aidansamuel/sounds/540131/
+木棍相击  Hankof  https://freesound.org/people/Hankof/sounds/655627/
+木棍连续敲击  SketchComPod  https://freesound.org/people/SketchComPod/sounds/277585/
+缓慢呼吸  Artmasterrich  https://freesound.org/people/Artmasterrich/sounds/345459/
+https://kenney.nl/assets/impact-sounds
+https://cc0-sounds.exi.software/collection/kenney_rpgaudio/
+https://cc0-sounds.exi.software/collection/micro%20pack%20-%20organic%20wooshes/
+https://freesound.org/people/spycrah/sounds/471095/
+https://freesound.org/people/loudernoises/sounds/334169/
+https://freesound.org/people/xkeril/sounds/815765/
+Effekseer
+MIT License
+
+Copyright (c) 2020 Effekseer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+任务卷轴与声音更新　卷轴、点击和钱币提示及胜负短乐由 Sound 为本作生成并剪辑。行动与切换目标采用已有破风、衣料拟音素材。
+《借虎过关》为本作原创支线。石峡母虎、山门拦车两幅剧情插画使用图像生成工具制作。
+云汀渡秋景与石峡山门远景使用图像生成工具制作。田七沿用原画的局部头像。
+《一担米，过两道关》《水上钉》为原创剧情。东坡粥棚场景使用图像生成工具制作。
+《第七只碗》为原创剧情，东坡酉时取粥场景以本作东坡原画为参考使用图像生成工具制作。
+《借一盏灯》为原创剧情。行脚客舍远景由图像生成工具为本作制作。
+无声渡船、街坊与任职等新增内容为本作原创，沿用本作场景和音效。

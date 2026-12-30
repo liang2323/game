@@ -1,0 +1,30 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform bool stern=false;
+uniform float phase=0.;
+uniform float eyelid=0.;
+uniform float gaze=0.;
+void fragment(){
+ float u=abs(UV.x)-2.;
+ float side=sign(UV.x);
+ float v=UV.y;
+ float arc=pow(max(0.,1.-u*u),.71);
+ float x=side*u-gaze;
+ float d=length(vec2(x,(v-.074)*(stern?.514:.567)));
+ float iris=1.-smoothstep(.343,.39,d);
+ vec3 china=mix(vec3(.31,.181,.124),vec3(.443,.362,.295),smoothstep(.0,.55,arc));
+ china*=1.-.38*smoothstep(.02,.54,v);
+ vec3 brown=mix(vec3(.015,.006,.004),vec3(.077,.029,.012),smoothstep(.04,.26,d)*(1.-smoothstep(.245,.308,d))*(1.-smoothstep(-.13,.16,v)*.73));
+ vec3 col=mix(china,brown,iris);
+ col=mix(col,vec3(.97,.926,.78),1.-smoothstep(.041,.082,length(vec2(x+.114,(v-.243)*.55))));
+ float top=arc*(.499-eyelid*.76);
+ float bottom=arc*(-.436+eyelid*.175);
+ vec3 skin=stern?vec3(.55,.283,.191):vec3(.716,.412,.29);
+ col=mix(col,skin*(.79+.24*v),smoothstep(top-.04,top+.015,v));
+ col=mix(col,skin*.81,1.-smoothstep(bottom-.04,bottom+.04,v));
+ col=mix(col,vec3(.113,.048,.035),1.-smoothstep(.0,.084,abs(v-bottom)));
+ col=mix(col,vec3(.019,.008,.007),1.-smoothstep(.06,.135,abs(v-top)));
+ ALBEDO=OUTPUT_IS_SRGB?pow(col,vec3(.4545)):col;
+ ROUGHNESS=.53;
+ SPECULAR=.19;
+}
