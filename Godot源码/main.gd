@@ -1449,7 +1449,7 @@ func help():
 	scroll("游历须知")
 	var rows=[
 	["入世","答完三问，定下姓名、出身，空手进入北宋云汀渡。购置兵器请去铁匠铺，学武先到听雨楼拜师。"],
-	["游历","在北宋先点地名，到场后点人物。对白会逐字显示，点一下读完本句，再点继续。去向可查行记。"],
+	["游历","先点地名，再找本人。点一下读完本句，再点继续。在镇上或山河图按 J 展开任务，点一行追踪。"],
 	["武学","武学卡可配招；常使用会积累熟练度（3 次熟练、8 次精通），招式更有效。霜剑偏迟滞，霞剑偏伤害。"],
 	["经脉","拜师后开八脉三关；第三关可在两个脉理分支中择一。日课、研习、切磋与实战得修为点。"],
 	["师门","拜师后可请益武学、入书房研习、到石坪切磋、行礼、行今日日课与门中考校。"],
@@ -1844,8 +1844,8 @@ func world():
 		hot(Rect2(1158,169,77,77),go.bind("group"))
 	var focus=scroll_book.focus(self,case_place()) if era==1 else ""
 	if era==1:
-		if s.rice==6 and s.bowl>0:marker(457,452,"东坡粥棚",bowl_story.enter.bind(self),-1,s.bowl<5)
-		if s.rice in [2,3]:marker(457,452,"东坡路口" if s.rice==2 else "东坡断桥",delivery.lane.bind(self),-1,true)
+		if s.rice==6 and s.bowl>0:marker(457,452,"东坡粥棚",bowl_story.enter.bind(self),-1,focus=="bowl")
+		if s.rice in [2,3]:marker(457,452,"东坡路口" if s.rice==2 else "东坡断桥",delivery.lane.bind(self),-1,focus=="rice")
 		marker(966,499,"渡口",at_place.bind("dock"),-1,focus=="dock")
 		marker(181,320,"老冯茶肆",at_place.bind("tea"),-1,focus=="tea")
 		marker(445,238,"听雨楼",at_place.bind("hall"),-1,focus=="hall")
@@ -1861,7 +1861,7 @@ func world():
 	marker(615,533,"渡外山林",go.bind("woods"),-1,focus=="woods")
 	marker(131,502,"铁匠铺",go.bind("forge"))
 	if c1v()==10:
-		if s.stage<3:marker(495,380,"追查干票" if s.stage==0 else "追缴余粮",event,-1,true)
+		if s.stage in [0,1,2]:marker(495,380,["追查干票","追缴余粮","定夺余粮去向"][int(s.stage)],event,-1,focus=="grain")
 		
 	marker(1037,410,"江湖足迹",go.bind("fame"))
 	county.local_button(self)
@@ -1874,9 +1874,13 @@ func world():
 	frame(Rect2(23,815,1234,123),false)
 	var pinned=scroll_book.tracked(self)
 	if not pinned.is_empty():
-		label("追踪",46,849,24,GOLD,84)
-		label(pinned.title+" · "+pinned.state,137,849,24,LIGHT,339,font,HORIZONTAL_ALIGNMENT_LEFT)
-		label(pinned.where,57,894,22,LIGHT,423,font,HORIZONTAL_ALIGNMENT_LEFT)
+		label("追踪",46,839,22,GOLD,84)
+		label(pinned.title+" · "+pinned.state,137,839,22,LIGHT,339,font,HORIZONTAL_ALIGNMENT_LEFT)
+		label(pinned.where,57,873,20,GOLD,423,font,HORIZONTAL_ALIGNMENT_LEFT)
+		if font.get_string_size(pinned.step,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x>420:
+			para(pinned.step,57,898,398,17,LIGHT,2)
+		else:
+			label(pinned.step,57,909,18,LIGHT,423,font,HORIZONTAL_ALIGNMENT_LEFT)
 	else:
 		label("主线",46,849,25,GOLD,84)
 		label(("往竹林追寻线索" if s.stage==0 else "前往"+a.dungeon+"，了结旧事") if era!=1 else c1_short(),137,849,24,LIGHT,339,font,HORIZONTAL_ALIGNMENT_LEFT)
@@ -2523,6 +2527,9 @@ func skills():
 	button("确定配招",869,765,211,59,done_book,1)
 	label("已学 %d / %d　·　熟练度靠实战出手积累；熟练/精通的招式会更有效。"%[s.known.size(),T.SKILLS.size()],165,839,18,MUTED,950,font,HORIZONTAL_ALIGNMENT_LEFT)
 func event():
+	if c1v()==10 and s.stage==2:
+		go("choice")
+		return
 	if c1v()!=10 or s.stage not in [0,1]:return
 	var a=T.ERAS[era]
 	boss=s.stage>0
@@ -3350,7 +3357,12 @@ func c1_pending():
 func c1_short():
 	var c=c1v()
 	if c==0:return "渡口沉船，疑云未散"
-	if c==10:return "粮舟旧案" if s.stage<3 else "云汀游历"
+	if c==10:
+		if s.stage<3:return "粮舟旧案"
+		match case_place():
+			"sizhou","huaishui":return "渡口余事 · 无声渡船"
+			"danei":return "渡口余事 · 船户申状"
+		return "云汀游历"
 	return "沉船引 · "+str(CH.GOALS[c][0])
 func case_place():
 	match c1v():
@@ -3367,11 +3379,18 @@ func case_place():
 		5:return "shuizhai"
 		6:return "bianjing"
 		7:return "hongqiao"
+		10:
+			if s.stage<3:return "grain"
+			var h=s.get("harbor",{})
+			if h.get("petition",0):return ""
+			return ["sizhou","huaishui","sizhou","danei"][clampi(int(h.get("bell",0)),0,3)]
 	return ""
 func c1_hint():
 	if c1v()==10:
-		if s.stage<3:return "追查干票，查清另一批赈粮的去向" if s.stage==0 else "追缴余粮，截住运粮车队"
-		return "去听雨楼办差，或到渡外山林游历"
+		if s.stage in [0,1,2]:return ["点「追查干票」，查另一批赈粮","点「追缴余粮」，截住运粮车队","点「定夺余粮去向」，安排赈粮"][int(s.stage)]
+		var h=s.get("harbor",{})
+		if h.get("petition",0):return "船户状纸已入册，可自由行走江湖"
+		return ["淮南泗水 · 泗州城找魏铎问渡船","淮南泗水 · 淮水找孙九娘，在背水处下篙","淮南泗水 · 泗州城给魏铎送回断舌铜铃","汴京畿辅 · 大内门外找杜简替船户递状"][clampi(int(h.get("bell",0)),0,3)]
 	if c1v()==1:
 		match case_place():
 			"tea":return "到老冯茶肆，问那夜的狗叫声"
@@ -3379,7 +3398,7 @@ func c1_hint():
 			"sizhou":return "山河图 · 淮南泗水 · 泗州城探视阿牛"
 			"dock":return "在渡口找小六，问接粮的船"
 			_:return "到城门找茶贩问小李" if rules.new_watch(s) else "去城门问守兵，提老冯说的狗"
-	return ["渡口石阶上有人朝你招手","","往芦苇滩搜沉船残骸","听雨楼找陈墨池，递交验状","淮南泗水 · 泗州城找周行老","淮南泗水 · 申酉时登水寨栈桥","汴京畿辅 · 汴京找钱掌柜","汴京畿辅 · 虹桥找郁管事","回芦苇滩交账，先看行记查缺补漏","回芦苇滩交账","旧案已结，回镇继续游历"][clampi(c1v(),0,10)]
+	return ["渡口 · 找周小舟问沉船那夜的事","","往芦苇滩搜沉船残骸","听雨楼找陈墨池，递交验状","淮南泗水 · 泗州城找周行老","淮南泗水 · 申酉时登水寨栈桥","汴京畿辅 · 汴京找钱掌柜","汴京畿辅 · 虹桥找郁管事","回芦苇滩交账，先看行记查缺补漏","回芦苇滩交账","旧案已结，回镇继续游历"][clampi(c1v(),0,10)]
 func case_notes():
 	bg("village",-1,.32)
 	var done=c1v()==10
@@ -3976,7 +3995,10 @@ func check_chuan():
 	if not has_clue("zhangce") or bag0("liangce")!=1 or c1v()!=8:push_error("zhangce state");get_tree().quit(1);return
 	sd_pick(0)
 	if screen!="spot":push_error("hub after yu");get_tree().quit(1);return
-	# 收网：报官线
+	# 先从虹桥实际返镇，再到芦苇滩交账，避免越过赶路确认。
+	county.return_home(self)
+	if screen=="confirm_time":rules.answer(self,1)
+	if s.at_stop!="" or screen!="world":push_error("return from hongqiao "+screen);get_tree().quit(1);return
 	at_place("bank");story_do("finale")
 	for k in 8:
 		if CH.NODES[sd_node].has("choices"):break

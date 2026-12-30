@@ -44,6 +44,16 @@ func run(game):
 	g.quit_to_title();g.resume(1,false)
 	if book.tracked(g).get("where","")!="老冯茶肆 · 老冯":return fail("persistence")
 	await g.snap("追踪")
+	book.toggle(g)
+	await settle()
+	g.test_click(481,230)
+	await settle()
+	if book.opened or not book.tracked(g).is_empty() or book.focus(g,g.case_place())!="dock":return fail("clear pin")
+	book.toggle(g)
+	await settle()
+	g.test_click(607,502)
+	await settle()
+	if book.tracked(g).get("id","")!="q_paotui":return fail("repin")
 	g.at_place("tea");g.meet_local("laofeng");g.local_act("deliver")
 	g.sd_go();g.sd_go()
 	g.go("world")
@@ -87,6 +97,50 @@ func run(game):
 	g.s.harbor.petition=1
 	if not book.entries(g).any(func(r):return r.id=="petition" and r.group==2):return fail("petition history")
 	await g.snap("两案")
+	# 旧档和新任务同时出现时，指路要跟着任务走，而非跟着地点名走。
+	g.s.c1=5
+	g.s.clues=["siyan"]
+	g.s.lamp_job=1
+	var ids={}
+	for r in book.entries(g):
+		if ids.has(r.id):return fail("duplicate task id "+str(r.id))
+		ids[r.id]=true
+	if not ids.has("proof_lamp") or not ids.has("lamp"):return fail("both lamp tasks")
+	g.s.task_pin="lamp"
+	g.s.erase("task_pin_version")
+	g.s.lamp_job=0
+	if book.pin_key(g)!="proof_lamp":return fail("old proof lamp")
+	g.s.lamp_job=1
+	if book.pin_key(g)!="lamp":return fail("old school lamp")
+	g.s.task_pin_version=2
+	if book.tracked(g).title!="借一盏灯" or book.focus(g,"")!="dock":return fail("school lamp")
+	g.s.lamp_due=g.s.tick+3
+	g.go("world")
+	await settle()
+	await g.snap("借灯限时")
+	g.s.task_pin="proof_lamp"
+	if book.tracked(g).title!="辨认灯号" or book.focus(g,"")!="huaishui":return fail("proof lamp")
+	g.s.c1=8
+	if not "0 / 3" in book.goal(g)[2]:return fail("missing proof count")
+	g.s.clues=["tally","lamp","wage","zhangce"]
+	if not "3 / 3" in book.goal(g)[2]:return fail("all proofs")
+	g.s.c1=10
+	g.s.stage=3
+	g.s.harbor.petition=0
+	g.s.harbor.bell=0
+	g.s.task_pin="sizhou"
+	for n in 4:
+		g.s.harbor.bell=n
+		var place=["sizhou","huaishui","sizhou","danei"][n]
+		if book.focus(g,"")!=place or book.tracked(g).is_empty():return fail("lost tracking "+str(n))
+		if g.case_place()!=place:return fail("fallback main "+str(n))
+	g.s.harbor.petition=1
+	if not book.tracked(g).is_empty() or g.case_place()!="":return fail("case closure")
+	g.s.stage=2
+	if not "余粮去向" in g.c1_hint():return fail("grain decision")
+	g.event()
+	if g.screen!="choice":return fail("reopen decision")
+	print("GUIDE_OK lamp ids, harbor route, petition, grain decision")
 	g.quiet_audio()
 	print("BOOK_OK 11 stages, click open, page, pin, resume, hand-in, history, duty and patrol")
 	g.get_tree().quit()

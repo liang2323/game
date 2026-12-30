@@ -18,13 +18,16 @@ func toggle(g):
 	if opened:
 		tab=0
 		page=0
-		var pin=str(g.s.get("task_pin",""))
+		var pin=pin_key(g)
 		for row in entries(g):
 			if row.id==pin and row.group!=2:
 				tab=row.group
 				break
-		for i in visible_rows(g).size():
-			if visible_rows(g)[i].id==pin:page=int(i/ROWS)
+		var visible=visible_rows(g)
+		for i in visible.size():
+			if visible[i].id==pin:
+				page=int(i/ROWS)
+				break
 	g.sound_mark("unroll" if opened else "page")
 
 func tick(dt):
@@ -45,8 +48,21 @@ func flip(g,n):
 	g.hits.clear()
 	g.sound_mark("page")
 
+# 历史进度把地点当作案号，兼容换地点和递状。旧档两种灯任务同名时优先保留已接师门差事。
+func pin_key(g):
+	var key=str(g.s.get("task_pin",""))
+	if key in ["sizhou","huaishui","bell"]:
+		var h=g.s.get("harbor",{})
+		if h.get("petition",0):return ""
+		return "danei" if int(h.get("bell",0))==3 else "bell"
+	if key=="lamp" and not g.s.get("task_pin_version",0):
+		if g.s.get("lamp_job",0) in [0,4] and g.c1v() in range(4,10) and not g.has_clue("lamp"):
+			return "proof_lamp"
+	return key
+
 func pin_row(g,id):
-	g.s.task_pin="" if g.s.get("task_pin","")==id else id
+	g.s.task_pin="" if pin_key(g)==id else id
+	g.s.task_pin_version=2
 	g.save()
 	toggle(g)
 
@@ -60,15 +76,19 @@ func goal(g):
 		if c==1:
 			var n=int(g.has_clue("gou"))+int(g.has_clue("aniu"))+int(g.has_clue("xunhe"))
 			detail="口供 %d / 3　"%n+("阿牛已押往泗州，仍可前去探视。" if g.s.get("aniu_jailed",0) else "距押送还有 %d 个时辰，留两个时辰递状。"%g.case_remaining())
-		if c==8:detail="账册已齐。还可为脚夫寻找旁证，交账后就不能再查了。"
+		if c in [8,9]:
+			var found=0
+			for code in g.SIDE_PROOFS:
+				if g.has_clue(code):found+=1
+			detail="旁证 %d / 3　"%found+("三份旁证已齐，可到芦苇滩交账。" if found==3 else "交账后无法补查。要替脚夫追到底，先看支线委托。")
 		return ["沉船引 · "+g.CH.GOALS[c][0],hint,detail]
 	if g.s.stage>=3:
 		var h=g.s.get("harbor",{})
-		var lead=["泗州城 · 魏铎在查一条没响铃的船。","淮水 · 找孙九娘，在背水处下篙。","泗州城 · 把断舌铜铃交给魏铎。","大内门外 · 找杜简替船户递状。"][int(h.get("bell",0))]
+		var lead=g.c1_hint()
 		if h.get("petition",0):lead="船户的状纸已入册。可继续巡山、拜师或走访故人。"
 		return ["两案已结",lead,"沉船案和粮案已结。渡口余事可自行决定是否追查。"]
 	if g.s.stage==0:return ["粮舟旧案 · 干票","云汀渡 · 点镇中「追查干票」，查另一批赈粮。","郁记走的是水路，江六手里的渡票却一点也没湿。"]
-	if g.s.stage==2:return ["粮舟旧案 · 定夺","回到粮案，决定余粮的去向。","运粮车队已经截下。"]
+	if g.s.stage==2:return ["粮舟旧案 · 定夺","云汀渡 · 点镇中「定夺余粮去向」。","运粮车队已经截下。"]
 	return ["粮舟旧案 · 余粮","云汀渡 · 点镇中「追缴余粮」，截住运粮车队。","出发前可在茶肆补给，或去听雨楼整备武学。"]
 
 func row(id,title,state,where,step,group=0):
@@ -111,12 +131,13 @@ func entries(g):
 	if g.c1v()>=1:
 		for j in 3:
 			var code=g.SIDE_PROOFS[j]
+			var proof_id="proof_lamp" if code=="lamp" else code
 			var title=["验看伤布","辨认灯号","领钱的票子"][j]
 			var place=["听雨楼 · 沈青禾","淮水 · 柳三娘" if g.c1v() in range(4,10) else "听雨楼 · 柳三娘","汴京 · 钱掌柜"][j]
-			if g.has_clue(code):complete.append(row(code,title,"已完成",place,"已将旁证记入沉船案。"))
-			elif g.side_ready(j):list.append(row(code,title,"旁证",place,["问阿牛的伤布。","到岸边辨认灯号。","追问那张领钱票。"][j]+"交账前可查。"))
+			if g.has_clue(code):complete.append(row(proof_id,title,"已完成",place,"已将旁证记入沉船案。"))
+			elif g.side_ready(j):list.append(row(proof_id,title,"旁证",place,["问阿牛的伤布。","到岸边辨认灯号。","追问那张领钱票。"][j]+"交账前可查。"))
 			elif j==1 and g.c1v() in range(4,10) and not g.has_clue("siyan"):
-				list.append(row(code,title,"旁证","淮南泗水 · 淮水","先问周小舟白漆船的货，再找柳三娘认灯。"))
+				list.append(row(proof_id,title,"旁证","淮南泗水 · 淮水","先问周小舟白漆船的货，再找柳三娘认灯。"))
 	var ravine=g.gorge.task(g,self)
 	if ravine.group==2:complete.append(ravine)
 	elif s.gorge==0:spare.push_front(ravine)
@@ -167,10 +188,10 @@ func entries(g):
 	if s.stage>=3:complete.push_front(row("grain","粮舟旧案","已完成","云汀渡","余粮已有了去处。"))
 	if s.has("harbor"):
 		var h=s.harbor
-		if s.stage>=3 and not h.get("bell",0):list.push_front(row("sizhou","无声渡船","可接","泗州城 · 魏铎","去问捕头，哪条船夜里过渡却没响铃。"))
+		if s.stage>=3 and not h.get("bell",0):list.push_front(row("bell","无声渡船","可接","泗州城 · 魏铎","去问捕头，哪条船夜里过渡却没响铃。"))
 		if h.get("petition",0):complete.append(row("petition","船户申状","已完成","大内门外","杜简已将状纸入册。"))
-		if h.get("bell",0)==1:list.push_front(row("huaishui","无声渡船","寻铜铃","淮水 · 孙九娘","到背水处下篙，把铜铃交还泗州捕头。"))
-		elif h.get("bell",0)==2:list.push_front(row("sizhou","无声渡船","交证物","泗州城 · 魏铎","将断舌铜铃交给捕头。"))
+		if h.get("bell",0)==1:list.push_front(row("bell","无声渡船","寻铜铃","淮水 · 孙九娘","到背水处下篙，把铜铃交还泗州捕头。"))
+		elif h.get("bell",0)==2:list.push_front(row("bell","无声渡船","交证物","泗州城 · 魏铎","将断舌铜铃交给捕头。"))
 		elif h.get("bell",0)==3:
 			if not h.get("petition",0):list.push_front(row("danei","船户申状","递状","大内 · 杜简","替船户在宫墙外呈递诉状。"))
 			complete.append(row("bell","无声渡船","已完成","泗州城","铜铃已还。"))
@@ -185,7 +206,7 @@ func visible_rows(g):
 	return out
 
 func tracked(g):
-	var key=g.s.get("task_pin","")
+	var key=pin_key(g)
 	if key!="":
 		for r in entries(g):
 			if r.group!=2 and r.id==key:return r
@@ -236,7 +257,9 @@ func draw(g):
 	var story=goal(g)
 	g.box(Rect2(74,211,74,39),SEAL)
 	g.label("主线",74,231,21,g.LIGHT,74)
-	g.label(story[0],163,231,28,GREEN,370,g.font,HORIZONTAL_ALIGNMENT_LEFT)
+	var active=tracked(g)
+	g.label(story[0],163,231,28,GREEN,370 if active.is_empty() else 267,g.font,HORIZONTAL_ALIGNMENT_LEFT)
+	if not active.is_empty():g.button("取消追踪",435,210,117,42,pin_row.bind(g,active.id),2,true,18)
 	g.button("行记",561,210,99,42,g.go.bind("journal"),0,true,20)
 	g.label(story[1],75,279,23,SEAL,588,g.font,HORIZONTAL_ALIGNMENT_LEFT)
 	g.para(story[2],76,319,580,20,SMOKE,2)
@@ -249,7 +272,7 @@ func draw(g):
 	for i in mini(ROWS,rows.size()-page*ROWS):
 		var r=rows[page*ROWS+i]
 		var y=445+i*100
-		var chosen=g.s.get("task_pin","")==r.id and r.group!=2
+		var chosen=pin_key(g)==r.id and r.group!=2
 		var area=Rect2(73,y,591,95)
 		var over=false
 		if r.group!=2:over=g.hot(area,pin_row.bind(g,r.id))
@@ -274,6 +297,7 @@ func focus(g,normal):
 	var active=tracked(g)
 	if active.is_empty():return normal
 	var where=active.where
+	if active.id=="bell":return "huaishui" if g.s.harbor.get("bell",0)==1 else "sizhou"
 	for key in ["渡口","听雨楼","听雨堂","老冯茶肆","巡检司","渡外山林","泗州城","汴京","淮南泗水","淮水"]:
 		if where.begins_with(key):return {"渡口":"dock","听雨楼":"hall","听雨堂":"hall","老冯茶肆":"tea","巡检司":"jail","渡外山林":"woods","泗州城":"sizhou","汴京":"bianjing","淮南泗水":"huaishui","淮水":"huaishui"}[key]
 	return active.id
